@@ -23,7 +23,7 @@ global:
 lokiStack:
   # false: apps/ai-grid-o11y owns the store. Its manifests/lokistack.yaml is the
   # single source of truth for the LokiStack's name, size, storage class, schemas,
-  # 30-day retention and the seven promoted stream labels -- none of which are
+  # 30-day retention and the promoted stream labels -- none of which are
   # repeated here, because a second copy would diverge from it silently while
   # having no effect. Only this toggle is read when the store is someone else's.
   enabled: false
@@ -40,13 +40,10 @@ ingest:
 spokePolicy:
   enabled: true
 
-  # Applied last, after the store and its storage-key hook.
-  #
-  # Argo CD has a health check for ACM Policy that maps NonCompliant to
-  # Degraded, and this policy is legitimately NonCompliant until RHOAI exists on
-  # the spoke to receive the credential. In wave 0 that failed the sync on every
-  # cycle, which starved the wave-1 hook that creates the store's object-storage
-  # Secret. In the last wave it cannot block anything that matters.
+  # Applied last (wave 5). Its hub templates read the credential Secrets that
+  # the wave-4 token-provisioning Sync hooks create. It also stays NonCompliant
+  # (Degraded in Argo) until RHOAI exists on the spoke, so in any earlier wave
+  # it would block what comes after it.
   #
   # Helm merges maps, so the chart's own standards annotation is kept.
   annotations:

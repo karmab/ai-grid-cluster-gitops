@@ -16,22 +16,22 @@ spec:
       # ValidatingAdmissionPolicy that Argo CD applies with cluster-admin
       # rights, so what runs here changes only by a reviewed commit. Bump it
       # with the images.
-      targetRevision: 850ced5accab0188f0725245b40b6dfa2dbc44c3
+      targetRevision: 353be4d57210f4f8f278972dd7ec7c3b070910ea
       path: charts/ai-grid-provider-console
       helm:
         releaseName: ai-grid-provider-console
         valuesObject:
           # By digest: tags can be overwritten. Console and chart are main
-          # 850ced5 (console #168); the backend is main 9a449bb (backend #81),
-          # the console's .backend-api-version. Move them together: this
-          # console sends what only that backend accepts.
+          # 353be4d (console #201); the backend is main eb1acde
+          # (backend #91), the commit the console is generated from (its
+          # .backend-api-version). Move them together.
           images:
             console:
-              tag: sha-850ced5accab0188f0725245b40b6dfa2dbc44c3
-              digest: sha256:eb88dad24939b2e89b4a6e46a09f4ee74842dad85bb2a8e0105739113b10c048
+              tag: sha-353be4d57210f4f8f278972dd7ec7c3b070910ea
+              digest: sha256:c557677a65eabb5da72cbb85ee329b69d40e0251029e5c3ccbfd62a159cd3497
             backend:
-              tag: sha-9a449bb659163e82d4884c83c30d7b53d8b48276
-              digest: sha256:80b4a9f8ab7f6dc08871c635020cb4ae60c0e8d5d82de1b0b75dbbcffa3cbf15
+              tag: sha-eb1acde5a4825a524b86ee774d2d3db6f444b17c
+              digest: sha256:70a937d52c9e08d738653cd43d6d887630ceac03e892090ba8dfee04cdf84226
             authProxy:
               tag: ""
               digest: sha256:1a5f6e220362aa2077026bb7e3091c38f80aac861fa060b08045e58e783d5bc5

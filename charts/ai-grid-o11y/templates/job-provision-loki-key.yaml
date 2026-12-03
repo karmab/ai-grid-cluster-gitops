@@ -4,7 +4,11 @@ metadata:
   generateName: provision-loki-s3-secret-
   namespace: redhat-ods-monitoring
   annotations:
-    argocd.argoproj.io/hook: PostSync
+    # The LokiStack (wave 2) reports Degraded without this Secret, and a
+    # Degraded resource fails the sync, so a PostSync hook would never run.
+    # Wave 1 runs after the bucket claim (wave 0) is Bound.
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/sync-wave: "1"
     argocd.argoproj.io/hook-delete-policy: HookSucceeded
 spec:
   template:
@@ -25,7 +29,7 @@ spec:
 
               oc create secret generic ${LOKI_NAME}-object-storage -n "$O11Y_NS" \
                 --from-literal=bucketnames="$BUCKET" \
-                --from-literal=endpoint="https://s3.openshift-storage.svc:443" \
+                --from-literal=endpoint="{{ .Values.lokiStack.s3Endpoint }}" \
                 --from-literal=access_key_id="$AK" \
                 --from-literal=access_key_secret="$SK" \
                 --dry-run=client -o yaml | oc apply -f -
