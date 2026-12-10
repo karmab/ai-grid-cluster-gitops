@@ -68,7 +68,7 @@ spec:
           allowEmpty: true
         retry:
           refresh: true
-          limit: 10
+          limit: 0
           backoff:
             duration: 30s
             factor: 2
@@ -145,7 +145,7 @@ spec:
           allowEmpty: true
         retry:
           refresh: true
-          limit: 10
+          limit: 0
           backoff:
             duration: 30s
             factor: 2
@@ -222,7 +222,7 @@ spec:
           allowEmpty: true
         retry:
           refresh: true
-          limit: 10
+          limit: 0
           backoff:
             duration: 30s
             factor: 2
