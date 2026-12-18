@@ -32,7 +32,7 @@ Keycloak builds its claims from the identity provider's ID token:
 | `email` | The user's email | The user's account in `saas`; its domain decides organization membership. |
 | `groups` | The user's group names, plain (`ai-grid-users`) | Subscriptions grant models to group names. |
 | `roles` | `admins` for the organization's admins | Admin features in the MaaS portal. |
-| `preferred_username` | The user's display label, for example `alice` | Shows a readable name in MaaS. This claim is optional. |
+| `preferred_username` | The user's display label, for example `hendrix` | Shows a readable name in MaaS. This claim is optional. |
 
 The upstream `sub` identifies the account at the company provider. Keycloak
 issues a separate broker `sub` for MaaS. A username or email does not identify
@@ -172,7 +172,7 @@ To check what a user got, open Keycloak's admin console for realm `saas`. Go to 
 
 The screenshot shows the first four attributes. `maas_preferred_username`
 requires a fresh upstream sign-in. New accounts receive generated local usernames.
-Existing accounts keep their local usernames. Two companies can both use `alice` as a display label
+Existing accounts keep their local usernames. Two companies can both use `hendrix` as a display label
 while their broker subjects remain separate. Duplicate emails remain disabled.
 A matching email stops first sign-in instead of linking two company accounts automatically.
 

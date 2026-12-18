@@ -319,20 +319,23 @@ Keycloak Account management.
 The display label is optional. The generated username and broker
 `sub` are separate values. The legacy `x-maas-username` header carries `sub`.
 
-`grid-tenant-2-idp` contains `alice`, `bob`, and `carol`. Alice in
-`grid-tenant-1-idp` and Alice in `grid-tenant-2-idp` use the same external
-username but remain two different broker subjects. Bob is the only member of
-group `ai-grid-bob`; the tenant-2 MaaS subscription and auth policy select that
-qualified group. Bob's access therefore survives the use of a generated local
-username. See [organization identity providers](../../docs/organization-identity-providers/README.md)
+`grid-tenant-1-idp` (fender) contains `hendrix` and `clapton`;
+`grid-tenant-2-idp` (gibson) contains `slash` and a second, bare `hendrix`
+identity with no groups and no roles. Hendrix in `grid-tenant-1-idp` and
+hendrix in `grid-tenant-2-idp` use the same external username but remain two
+different broker subjects. Clapton is the only member of group
+`ai-grid-clapton`; the fender MaaS subscription and auth policy provisioned
+for that qualified group scope him to `qwen3-0-6b` alone, so clapton's access
+survives the use of a generated local username. See
+[organization identity providers](../../docs/organization-identity-providers/README.md)
 for the coordinated backend behavior and realm sync prerequisites.
 
 | Realm | User | Groups | Roles | Administers the realm |
 | --- | --- | --- | --- | --- |
-| `grid-tenant-1-idp` | `alice` | `ai-grid-admins`, `ai-grid-users` | `admins` | yes |
-| `grid-tenant-2-idp` | `alice` | `ai-grid-users` | `users` | no |
-| `grid-tenant-2-idp` | `bob` | `ai-grid-users`, `ai-grid-bob` | `users` | no |
-| `grid-tenant-2-idp` | `carol` | | `admins` | yes |
+| `grid-tenant-1-idp` | `hendrix` | `ai-grid-admins`, `ai-grid-users` | `admins` | yes |
+| `grid-tenant-1-idp` | `clapton` | `ai-grid-clapton` | `users` | no |
+| `grid-tenant-2-idp` | `slash` | `ai-grid-users` | `users` | no |
+| `grid-tenant-2-idp` | `hendrix` | | | no |
 
 Each organization's admin holds the realm's `realm-management` roles
 `view-users`, `query-users`, `query-groups`, `query-clients` and
@@ -348,10 +351,10 @@ Every user in the files has a fixed `id`: it is the `sub` that `saas` links
 the user's brokered account to.
 
 Keycloak imports these example realms only when they do not exist. A fresh
-installation includes tenant-2 Alice, Bob's `ai-grid-bob` membership, and the
-`profile` and `email` client scopes. A later file edit does not update an
-existing example realm. This change provides no upgrade procedure for older
-example realms.
+installation includes the gibson `hendrix` identity, clapton's
+`ai-grid-clapton` membership, and the `profile` and `email` client scopes. A
+later file edit does not update an existing example realm. This change
+provides no upgrade procedure for older example realms.
 
 ## Validation
 

@@ -100,17 +100,18 @@
   },
   "groups": [
     { "name": "ai-grid-admins" },
-    { "name": "ai-grid-users" }
+    { "name": "ai-grid-users" },
+    { "name": "ai-grid-clapton" }
   ],
   "users": [
     {
-      "id": "e58c353f-daf3-5cec-bb71-7163c2deb1b1",
-      "username": "alice",
-      "email": "alice@grid-tenant-1.test",
+      "id": "3f2b1c9d-8e4a-4f67-b2d3-9c1e5a7f8b21",
+      "username": "hendrix",
+      "email": "hendrix@fender.test",
       "emailVerified": true,
       "enabled": true,
-      "firstName": "Alice",
-      "lastName": "Tenant",
+      "firstName": "Hendrix",
+      "lastName": "Fender",
       "groups": [
         "/ai-grid-admins",
         "/ai-grid-users"
@@ -118,6 +119,28 @@
       "clientRoles": {
         "saas-broker": ["admins"],
         "realm-management": ["view-users", "query-users", "query-groups", "query-clients", "manage-users"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${GRID_TENANT_1_TEST_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "6c4e2a8f-1d3b-4c59-a7e2-4f8b3d6c9a52",
+      "username": "clapton",
+      "email": "clapton@fender.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Clapton",
+      "lastName": "Fender",
+      "groups": [
+        "/ai-grid-clapton"
+      ],
+      "clientRoles": {
+        "saas-broker": ["users"]
       },
       "credentials": [
         {

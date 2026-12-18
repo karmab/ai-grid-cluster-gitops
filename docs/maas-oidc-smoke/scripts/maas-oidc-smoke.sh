@@ -6,7 +6,7 @@ usage() {
   cat <<'EOF'
 Usage: docs/maas-oidc-smoke/scripts/maas-oidc-smoke.sh USER
 
-USER must be "alice", "bob", or "carol".
+USER must be "hendrix", "clapton", or "slash".
 
 Environment overrides:
   GATEWAY_KUBE_CONTEXT   Kubernetes context used only to discover the MaaS
@@ -49,8 +49,11 @@ Environment overrides:
   RATE_LIMIT_PROBE_ATTEMPTS
                          Maximum number of 429 probe requests. Defaults to 3.
   REQUIRE_INFERENCE     Set to 1 to fail when inference is skipped, 0 to allow it.
-                         Defaults to 1 for alice and bob, 0 for carol.
+                         Defaults to 1.
   EXPECT_MODEL          Fail unless inference uses this model name.
+                         Defaults to qwen3-0-6b for clapton and
+                         e2e-ccp-cpu for slash; hendrix takes the first
+                         model of his subscription.
 
 Every skipped stage is listed in the result, and a run that skipped a required
 stage fails.
@@ -113,19 +116,23 @@ if [[ "$user" == "--help" || "$user" == "-h" ]]; then
 fi
 
 case "$user" in
-  alice)
+  hendrix)
+    # Fender organization admin: both fender models through grid-tenant-1.
     broker_hint=grid-tenant-1
     password_key=GRID_TENANT_1_TEST_USER_PASSWORD
     ;;
-  bob)
-    broker_hint=grid-tenant-2
-    password_key=GRID_TENANT_2_TEST_USER_PASSWORD
+  clapton)
+    # Fender organization member scoped to qwen3-0-6b only through the
+    # ai-grid-clapton group.
+    broker_hint=grid-tenant-1
+    password_key=GRID_TENANT_1_TEST_USER_PASSWORD
+    default_expect_model=qwen3-0-6b
     ;;
-  carol)
+  slash)
+    # Gibson organization user: e2e-ccp-cpu through grid-tenant-2.
     broker_hint=grid-tenant-2
     password_key=GRID_TENANT_2_TEST_USER_PASSWORD
-    # Carol checks inventory only.
-    default_require_inference=0
+    default_expect_model=e2e-ccp-cpu
     ;;
   *)
     # Arbitrary usernames: require the password key via env. The broker
@@ -148,7 +155,7 @@ fi
 
 require_inference="${REQUIRE_INFERENCE:-${default_require_inference:-1}}"
 [[ "$require_inference" == 0 || "$require_inference" == 1 ]] || fail "REQUIRE_INFERENCE must be 0 or 1"
-expect_model="${EXPECT_MODEL:-}"
+expect_model="${EXPECT_MODEL:-${default_expect_model:-}}"
 
 for cmd in kubectl curl jq sed awk; do
   require_cmd "$cmd"

@@ -236,7 +236,7 @@
       "identityProviderMapper": "hardcoded-attribute-idp-mapper",
       "config": {
         "attribute": "maas_org_id",
-        "attribute.value": "42c3e46f-2477-44d7-a85b-d3b43f6b31fa",
+        "attribute.value": "3b11c78b-45b0-4b95-93b8-819a50f8fbec",
         "syncMode": "FORCE"
       }
     },
@@ -246,7 +246,7 @@
       "identityProviderMapper": "hardcoded-attribute-idp-mapper",
       "config": {
         "attribute": "maas_org_name",
-        "attribute.value": "Grid Tenant 1",
+        "attribute.value": "fender",
         "syncMode": "FORCE"
       }
     },
@@ -296,7 +296,7 @@
       "identityProviderMapper": "hardcoded-attribute-idp-mapper",
       "config": {
         "attribute": "maas_org_id",
-        "attribute.value": "53d4f57e-3588-55e8-b96c-4ec54a7c42fa",
+        "attribute.value": "93a434b7-526d-4e40-b151-8fe5bd157cc2",
         "syncMode": "FORCE"
       }
     },
@@ -306,7 +306,7 @@
       "identityProviderMapper": "hardcoded-attribute-idp-mapper",
       "config": {
         "attribute": "maas_org_name",
-        "attribute.value": "Grid Tenant 2",
+        "attribute.value": "gibson",
         "syncMode": "FORCE"
       }
     },
@@ -376,13 +376,13 @@
   },
   "organizations": [
     {
-      "id": "42c3e46f-2477-44d7-a85b-d3b43f6b31fa",
-      "name": "Grid Tenant 1",
+      "id": "3b11c78b-45b0-4b95-93b8-819a50f8fbec",
+      "name": "fender",
       "alias": "grid-tenant-1",
       "enabled": true,
       "domains": [
         {
-          "name": "grid-tenant-1.test",
+          "name": "fender.test",
           "verified": false,
           "identityProviderAlias": "grid-tenant-1",
           "autoRedirect": true
@@ -401,13 +401,13 @@
       ]
     },
     {
-      "id": "53d4f57e-3588-55e8-b96c-4ec54a7c42fa",
-      "name": "Grid Tenant 2",
+      "id": "93a434b7-526d-4e40-b151-8fe5bd157cc2",
+      "name": "gibson",
       "alias": "grid-tenant-2",
       "enabled": true,
       "domains": [
         {
-          "name": "grid-tenant-2.test",
+          "name": "gibson.test",
           "verified": false,
           "identityProviderAlias": "grid-tenant-2",
           "autoRedirect": true

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compares two company identities that both use the external username alice.
+# Compares two company identities that share an external username.
 
 set -Eeuo pipefail
 
@@ -10,6 +10,7 @@ MAIN_SCRIPT="$SCRIPT_DIR/maas-oidc-smoke.sh"
 : "${IDP_B:?IDP_B is required}"
 : "${ORG_A:?ORG_A is required}"
 : "${ORG_B:?ORG_B is required}"
+: "${ISOLATION_USER:?ISOLATION_USER is required}"
 : "${PASSWORD_SECRET_KEY_A:?PASSWORD_SECRET_KEY_A is required}"
 : "${PASSWORD_SECRET_KEY_B:?PASSWORD_SECRET_KEY_B is required}"
 
@@ -27,7 +28,7 @@ run_login() {
     PASSWORD_SECRET_KEY="$password_key" \
     IDENTITY_ONLY=1 \
     IDENTITY_RESULT_FILE="$result_file" \
-    "$MAIN_SCRIPT" alice
+    "$MAIN_SCRIPT" "$ISOLATION_USER"
 }
 
 tmpdir=$(mktemp -d)
@@ -55,8 +56,8 @@ subject_b_2=$(jq -r '.subject' "$result_b_2")
 [[ "$subject_b_1" == "$subject_b_2" ]] || fail "provider B changed subject on repeat"
 
 for result_file in "$result_a_1" "$result_b_1"; do
-  jq -e '.profile.preferred_username == "alice"' "$result_file" >/dev/null ||
-    fail "$result_file did not preserve preferred_username=alice"
+  jq -e --arg user "$ISOLATION_USER" '.profile.preferred_username == $user' "$result_file" >/dev/null ||
+    fail "$result_file did not preserve preferred_username=$ISOLATION_USER"
 done
 
 jq -e --arg organization "$ORG_A" '(.organizations | length > 0) and all(.organizations[]?; .organization_id == $organization)' "$result_a_1" >/dev/null ||

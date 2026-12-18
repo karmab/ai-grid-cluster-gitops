@@ -31,7 +31,7 @@ class IdentitySmokeInputsTest(unittest.TestCase):
         self.assertIn('[[ "$identity_only" == 0 || "$identity_only" == 1 ]]', self.main_source)
         cutoff = self.main_source.index("if [[ \"$identity_only\" == 1 ]]")
         api_key = self.main_source.index("api_key_id=\"\"")
-        inference = self.main_source.index("POST /v1/completions")
+        inference = self.main_source.index("POST /v1/chat/completions")
         rate_limit = self.main_source.index("print_section \"Token rate limit\"")
         self.assertLess(cutoff, api_key)
         self.assertLess(cutoff, inference)
@@ -49,17 +49,19 @@ class IdentitySmokeInputsTest(unittest.TestCase):
         for required in ("issuer", "subject", "organization_id", "preferred_username"):
             self.assertIn(required, result_builder)
 
-    def test_wrapper_uses_two_runtime_providers_and_keeps_both_usernames_alice(self):
+    def test_wrapper_uses_two_runtime_providers_and_keeps_the_shared_username(self):
         for variable in (
             "IDP_A",
             "IDP_B",
             "ORG_A",
             "ORG_B",
+            "ISOLATION_USER",
             "PASSWORD_SECRET_KEY_A",
             "PASSWORD_SECRET_KEY_B",
         ):
             self.assertIn("${" + variable + ":?", self.wrapper_source)
         self.assertEqual(self.wrapper_source.count('run_login "$IDP_'), 4)
+        self.assertIn('"$MAIN_SCRIPT" "$ISOLATION_USER"', self.wrapper_source)
         self.assertIn("BROKER_HINT=\"$idp\"", self.wrapper_source)
         self.assertIn("PASSWORD_SECRET_KEY=\"$password_key\"", self.wrapper_source)
         self.assertIn("IDENTITY_ONLY=1", self.wrapper_source)

@@ -8,7 +8,7 @@ flow through the single-broker `saas` realm.
 - Access to the cluster through `kubectl`.
 - `kubectl`, `curl`, `jq`, `sed`, and `awk` installed locally.
 - A MaaS subscription that is synchronized and healthy.
-- A test user provisioned by the Keycloak setup (`alice`, `bob`, or `carol`).
+- A test user provisioned by the Keycloak setup (`hendrix`, `clapton`, or `slash`).
 - Access to the Keycloak Secret containing the redirect URI registered for the
   `tenant-demo` OIDC client.
 
@@ -19,14 +19,10 @@ Override it only when using a different registered URI:
 
 ```sh
 REDIRECT_URI='<registered-redirect-uri>' \
-  docs/maas-oidc-smoke/scripts/maas-oidc-smoke.sh alice
+  docs/maas-oidc-smoke/scripts/maas-oidc-smoke.sh hendrix
 ```
 
-Run the smoke test for a tenant administrator:
-
-```sh
-docs/maas-oidc-smoke/scripts/maas-oidc-smoke.sh carol
-```
+Run the smoke test for the fender organization admin:
 
 Discover the MaaS Gateway through another Kubernetes context by setting
 `GATEWAY_KUBE_CONTEXT`. Keycloak values are still read from the current
@@ -34,13 +30,13 @@ context:
 
 ```sh
 GATEWAY_KUBE_CONTEXT='<context-name>' \
-  docs/maas-oidc-smoke/scripts/maas-oidc-smoke.sh alice
+  docs/maas-oidc-smoke/scripts/maas-oidc-smoke.sh hendrix
 ```
 
-Run it for Bob's dedicated group policy:
+Run it for clapton's dedicated group policy, scoped to `qwen3-0-6b` only:
 
 ```sh
-docs/maas-oidc-smoke/scripts/maas-oidc-smoke.sh bob
+docs/maas-oidc-smoke/scripts/maas-oidc-smoke.sh clapton
 ```
 
 By default, the script discovers the Keycloak issuer from the
@@ -67,34 +63,36 @@ after a response, the probe retries up to `RATE_LIMIT_PROBE_ATTEMPTS` times.
 The test is skipped when the dynamically sized prompt would exceed
 `RATE_LIMIT_MAX_PROMPT_TOKENS`, avoiding an unsafe request payload.
 
-The result lists every skipped stage. For alice and bob, inference is required:
-a run that skips it fails instead of reporting a pass. Carol checks inventory
-only. Set `REQUIRE_INFERENCE=0` or `1` to override that, and `EXPECT_MODEL` to
-fail unless inference uses a given model.
+The result lists every skipped stage. For hendrix, clapton, and slash,
+inference is required: a run that skips it fails instead of reporting a pass.
+Set `REQUIRE_INFERENCE=0` or `1` to override that, and `EXPECT_MODEL` to
+fail unless inference uses a given model (clapton defaults to `qwen3-0-6b`
+and slash to `e2e-ccp-cpu`).
 
 ## What the test verifies
 
 The script records the broker issuer and subject. The isolation wrapper compares
 subjects within that shared broker realm. It does not compare issuers.
 The broker's local username is a storage handle and can differ from the
-upstream `preferred_username`. The example tenant-2 policy grants Bob's
-subscription through group `ai-grid-bob`, so Bob's access does not depend on
-the literal username `bob`.
+upstream `preferred_username`. The example tenant-1 policy grants clapton's
+subscription through group `ai-grid-clapton`, so clapton's access does not
+depend on the literal username `clapton`.
 
 Set `BROKER_HINT` and `PASSWORD_SECRET_KEY` to select either example identity
-provider while keeping the external username `alice`. Set `IDENTITY_ONLY=1` to
+provider while keeping the external username `hendrix`. Set `IDENTITY_ONLY=1` to
 stop after the token exchange, `/v1/me`, `/v1/models`, and `/v1/subscriptions`. This mode
 does not create API keys, call inference, or run the rate-limit probe. Set
 `IDENTITY_RESULT_FILE` to write issuer, subject, organization, profile, and
 subscription IDs, organization IDs, roles, and model names. The file is created with mode `0600` and never
 contains tokens, passwords, client secrets, or API keys.
 
-Use `scripts/identity-isolation-smoke.sh` to compare two companies that both
-use the external username `alice`. Set `IDP_A`, `IDP_B`, `ORG_A`, `ORG_B`,
+Use `scripts/identity-isolation-smoke.sh` to compare two companies that share
+an external username. Set `IDP_A`, `IDP_B`, `ORG_A`, `ORG_B`, `ISOLATION_USER`,
 `PASSWORD_SECRET_KEY_A`, and `PASSWORD_SECRET_KEY_B`. The wrapper authenticates
 A, B, A, and B. It requires distinct cross-company subjects and stable subjects
-on repeat. For each company's first result, it requires `preferred_username=alice`
-and nonempty organization and subscription lists restricted to the expected organization.
+on repeat. For each company's first result, it requires the shared
+`preferred_username` and nonempty organization and subscription lists
+restricted to the expected organization.
 It does not test key ownership, cross-company key operations, profile renames,
 or rejection of matching emails.
 
@@ -105,8 +103,8 @@ until the script supports flat claims. The main script also prints organizations
 from the legacy array, so that output omits flat organization claims.
 
 For the reference providers, use `grid-tenant-1` and `grid-tenant-2` as the IdP aliases.
-Their organization IDs are `42c3e46f-2477-44d7-a85b-d3b43f6b31fa` and
-`53d4f57e-3588-55e8-b96c-4ec54a7c42fa`, respectively. Their password keys are
+Their organization IDs are `3b11c78b-45b0-4b95-93b8-819a50f8fbec` (fender) and
+`93a434b7-526d-4e40-b151-8fe5bd157cc2` (gibson), respectively. Their password keys are
 `GRID_TENANT_1_TEST_USER_PASSWORD` and `GRID_TENANT_2_TEST_USER_PASSWORD`.
 This change requires freshly installed example realms, as described in the
 [Keycloak README](../../apps/keycloak/README.md#deployment-scope).
@@ -129,12 +127,10 @@ The script:
 10. Asks for approval, then exhausts and verifies the selected subscription's
    finite token rate limit when it is small enough to test safely.
 
-For `alice` and `bob`, the test expects one owner-accessible subscription,
-creates an ephemeral API key, verifies that the key appears in the search
-result, and uses that key for one inference request. For `carol`, the test
-expects one organization-admin inventory subscription, skips API-key creation,
-and skips inference because organization-admin visibility does not grant an
-inference credential.
+For hendrix, clapton, and slash, the test expects one owner-accessible
+subscription, creates an ephemeral API key, verifies that the key appears in
+the search result, and uses that key for one inference request against the
+subscription's first model.
 
 ## Inference approval
 
@@ -154,19 +150,20 @@ export ASSUME_YES=1
 
 Successful runs write private runtime credentials under `/tmp`:
 
-- `/tmp/maas-alice-access-token`
-- `/tmp/maas-bob-access-token`
-- `/tmp/maas-carol-access-token`
-- `/tmp/maas-alice-api-key`
-- `/tmp/maas-bob-api-key`
-- `/tmp/maas-carol-api-key`
+- `/tmp/maas-hendrix-access-token`
+- `/tmp/maas-clapton-access-token`
+- `/tmp/maas-slash-access-token`
+- `/tmp/maas-hendrix-api-key`
+- `/tmp/maas-clapton-api-key`
+- `/tmp/maas-slash-api-key`
 
 Remove these files when they are no longer needed. API keys created by the
 script expire after one hour.
 
 Identity-only runs also write the access-token file. The isolation wrapper
-uses `alice` for both companies, so `/tmp/maas-alice-access-token` contains the
-last login's token. Its temporary identity-result files are removed on exit.
+uses one username for both companies, so `/tmp/maas-<user>-access-token`
+contains the last login's token. Its temporary identity-result files are
+removed on exit.
 
 ## GitOps and secret safety
 
