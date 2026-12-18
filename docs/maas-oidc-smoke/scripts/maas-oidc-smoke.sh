@@ -295,7 +295,13 @@ printf '  OIDC client: %s\n' "$client_id"
 printf '  Redirect URI: %s\n' "$redirect_uri"
 
 redirect_uri_encoded=$(jq -rn --arg value "$redirect_uri" '$value | @uri')
-auth_url="$keycloak_url/realms/saas/protocol/openid-connect/auth?client_id=$client_id&redirect_uri=$redirect_uri_encoded&response_type=code&scope=openid%20profile%20email&kc_idp_hint=$broker_hint"
+auth_url="$keycloak_url/realms/saas/protocol/openid-connect/auth?client_id=$client_id&redirect_uri=$redirect_uri_encoded&response_type=code&scope=openid%20profile%20email"
+# Only hint at a broker when one is named; an empty kc_idp_hint makes
+# Keycloak try to redirect to a broker named "" and breaks the login
+# redirect for local (non-federated) users.
+if [ -n "$broker_hint" ]; then
+  auth_url="${auth_url}&kc_idp_hint=${broker_hint}"
+fi
 
 request_url="$auth_url"
 while :; do
