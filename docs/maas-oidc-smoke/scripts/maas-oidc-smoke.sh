@@ -40,6 +40,8 @@ Environment overrides:
   OIDC_CLIENT_ID        OIDC client ID. Defaults to tenant-demo.
   INFERENCE_PROMPT      Inference prompt. Defaults to a short deterministic smoke-test prompt.
   INFERENCE_MAX_TOKENS  Maximum tokens for the inference request. Defaults to 32.
+  INFERENCE_TIMEOUT     Client timeout in seconds for completion requests.
+                         Defaults to 120, matching the MaaS Gateway.
   RATE_LIMIT_MAX_PROMPT_TOKENS
                          Maximum generated prompt-token target for the rate-limit
                          test. Defaults to 2048.
@@ -177,6 +179,7 @@ esac
 redirect_uri="${REDIRECT_URI:-}"
 inference_prompt="${INFERENCE_PROMPT:-Reply with: MaaS OIDC inference succeeded.}"
 inference_max_tokens="${INFERENCE_MAX_TOKENS:-32}"
+inference_timeout="${INFERENCE_TIMEOUT:-120}"
 rate_limit_max_prompt_tokens="${RATE_LIMIT_MAX_PROMPT_TOKENS:-2048}"
 rate_limit_delay_seconds="${RATE_LIMIT_DELAY_SECONDS:-1}"
 rate_limit_probe_attempts="${RATE_LIMIT_PROBE_ATTEMPTS:-3}"
@@ -678,7 +681,7 @@ Prompt: $inference_prompt" || fail "inference request was not approved"
 
     completions_response="$tmpdir/completions-response.json"
     completions_status=$(
-      gateway_curl -sS --max-time 60 \
+      gateway_curl -sS --max-time "$inference_timeout" \
         -H "Authorization: Bearer $(cat "$api_key_file")" \
         -H 'Content-Type: application/json' \
         -d "$completions_request" \
@@ -756,7 +759,7 @@ subsequent probes expect HTTP 429." ||
 
       rate_limit_exhaust_response="$tmpdir/rate-limit-exhaust-response.json"
       rate_limit_exhaust_status=$(
-        gateway_curl -sS --max-time 60 \
+        gateway_curl -sS --max-time "$inference_timeout" \
           -H "Authorization: Bearer $(cat "$api_key_file")" \
           -H 'Content-Type: application/json' \
           -d "$rate_limit_exhaust_request" \
