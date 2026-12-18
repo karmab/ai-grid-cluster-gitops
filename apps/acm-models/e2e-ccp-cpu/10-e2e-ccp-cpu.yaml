@@ -40,10 +40,12 @@ spec:
         env:
           - name: VLLM_CPU_KVCACHE_SPACE
             value: "1"
+          - name: OMP_NUM_THREADS
+            value: "4"
         resources:
           limits:
-            cpu: '1'
+            cpu: '4'
             memory: 10Gi
           requests:
-            cpu: '100m'
+            cpu: '2'
             memory: 8Gi
