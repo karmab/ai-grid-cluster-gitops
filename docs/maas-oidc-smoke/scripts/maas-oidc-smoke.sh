@@ -133,7 +133,6 @@ case "$user" in
     # ones with a known broker alias).
     [[ -n "${PASSWORD_SECRET_KEY:-}" ]] || { usage >&2; exit 2; }
     broker_hint="${BROKER_HINT:-}"
-    [[ -n "$broker_hint" ]] || fail "BROKER_HINT is required for user '$user'"
     password_key="$PASSWORD_SECRET_KEY"
     ;;
 esac
