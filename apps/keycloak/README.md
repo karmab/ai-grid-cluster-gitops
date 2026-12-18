@@ -356,6 +356,13 @@ installation includes the gibson `hendrix` identity, clapton's
 later file edit does not update an existing example realm. This change
 provides no upgrade procedure for older example realms.
 
+The saas realm's `organizations` have the same import-once property: the
+realm-sync hooks update clients, identity providers, mappers, users, groups
+and roles in place, but never organizations. An edit to an organization's
+name, domain, or identity-provider links only reaches a realm that Keycloak
+creates from the file; an existing realm keeps its organizations until they
+are edited directly or the realm is deleted and re-imported.
+
 ## Validation
 
 ```sh
